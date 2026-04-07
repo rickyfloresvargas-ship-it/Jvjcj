@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
+<meta name="theme-color" content="#050510"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="PC Monitor"/>
+<meta name="description" content="PC Monitor RGB Edition - Gaming Dashboard"/>
+<title>PC Monitor RGB Edition</title>
+<link rel="manifest" id="manifest-ph"/>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg: #050510;
+  --panel: #0a0a1e;
+  --border: #1a1a3a;
+  --cyan: #00ffff;
+  --green: #00ff88;
+  --red: #ff3366;
+  --yellow: #ffcc00;
+  --purple: #aa44ff;
+  --pink: #ff44aa;
+  --text: #c8d8ff;
+  --muted: #445;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Share Tech Mono', monospace;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+/* Scanlines */
+body::after {
+  content:'';
+  position:fixed;
+  inset:0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,255,255,0.01) 2px,
+    rgba(0,255,255,0.01) 4px
+  );
+  pointer-events:none;
+  z-index:1000;
+}
+
+/* RGB border animation */
+@keyframes rgbBorder {
+  0% { border-color: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+  20% { border-color: var(--green); box-shadow: 0 0 10px var(--green); }
+  40% { border-color: var(--yellow); box-shadow: 0 0 10px var(--yellow); }
+  60% { border-color: var(--red); box-shadow: 0 0 10px var(--red); }
+  80% { border-color: var(--purple); box-shadow: 0 0 10px var(--purple); }
+  100% { border-color: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+}
+
+@keyframes rgbText {
+  0% { color: var(--cyan); }
+  20% { color: var(--green); }
+  40% { color: var(--yellow); }
+  60% { color: var(--red); }
+  80% { color: var(--purple); }
+  100% { color: var(--cyan); }
+}
+
+header {
+  position: relative;
+  z-index: 10;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, rgba(0,255,255,0.04) 0%, transparent 100%);
+}
+
+.logo {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  animation: rgbText 3s linear infinite;
+}
+
+.logo small {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 4px;
+  color: var(--muted);
+  animation: none;
+}
+
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+  animation: blink 1.5s ease-in-out infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+.paused-badge {
+  background: var(--red);
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 4px;
+  letter-spacing: 2px;
+  display: none;
+}
+.paused-badge.show { display: block; }
+
+/* Time */
+.time-bar {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 16px;
+  font-size: 11px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+}
+
+#clockDisplay { color: var(--cyan); font-size: 14px; }
+#dateDisplay { color: var(--muted); }
+
+/* Main grid */
+main {
+  flex: 1;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: relative;
+  z-index: 1;
+}
+
+/* Metric card */
+.metric-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px;
+  animation: rgbBorder 3s linear infinite;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.metric-card.alert {
+  border-color: var(--red) !important;
+  box-shadow: 0 0 15px rgba(255,51,102,0.3) !important;
+}
+
+.metric-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.metric-name {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: var(--muted);
+}
+
+.metric-value {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+  font-family: 'Rajdhani', sans-serif;
+}
+
+.metric-sub {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* Progress bar */
+.bar-wrap {
+  height: 6px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 3px;
+  overflow: hidden;
+  position: relative;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.8s ease;
+  position: relative;
+}
+
+.bar-fill::after {
+  content:'';
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  filter: blur(4px);
+  background: inherit;
+}
+
+.bar-fill.cpu { background: linear-gradient(90deg, var(--cyan), var(--green)); }
+.bar-fill.ram { background: linear-gradient(90deg, var(--purple), var(--pink)); }
+.bar-fill.disk { background: linear-gradient(90deg, var(--yellow), #ff8800); }
+.bar-fill.gpu { background: linear-gradient(90deg, var(--green), var(--cyan)); }
+.bar-fill.net { background: linear-gradient(90deg, var(--pink), var(--purple)); }
+
+.bar-fill.danger { background: linear-gradient(90deg, var(--red), #ff6600) !important; }
+
+/* Mini graph */
+.mini-graph {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 28px;
+}
+.graph-bar {
+  flex: 1;
+  border-radius: 2px 2px 0 0;
+  transition: height 0.5s ease;
+  min-height: 2px;
+}
+
+/* 2-col grid for smaller cards */
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.metric-card.small {
+  padding: 12px;
+  gap: 6px;
+}
+
+.metric-card.small .metric-value { font-size: 22px; }
+
+/* Alert log */
+.alert-log {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.alert-log-title {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.alert-entry {
+  font-size: 11px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.alert-entry:last-child { border-bottom: none; }
+.alert-entry .time { color: var(--muted); white-space: nowrap; }
+.alert-entry .msg { flex: 1; }
+.alert-entry.warn .msg { color: var(--yellow); }
+.alert-entry.crit .msg { color: var(--red); }
+.alert-entry.ok .msg { color: var(--green); }
+
+/* Pause btn */
+.pause-btn {
+  position: fixed;
+  bottom: 24px;
+  right: 20px;
+  width: 52px;
+  height: 52px;
+  background: linear-gradient(135deg, var(--cyan), var(--green));
+  border: none;
+  border-radius: 50%;
+  font-size: 20px;
+  cursor: pointer;
+  z-index: 50;
+  box-shadow: 0 4px 20px rgba(0,255,255,0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s;
+}
+.pause-btn:active { transform: scale(0.9); }
+
+.install-banner {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(135deg, rgba(0,255,255,0.1), rgba(0,255,136,0.1));
+  border-top: 1px solid var(--cyan);
+  padding: 12px 16px;
+  display: none;
+  align-items: center;
+  gap: 12px;
+  z-index: 100;
+  backdrop-filter: blur(10px);
+}
+.install-banner.show { display: flex; }
+.install-text { flex: 1; font-size: 12px; }
+.install-text strong { color: var(--cyan); display: block; font-size: 11px; letter-spacing: 2px; }
+.install-now { background: var(--cyan); color: #000; border: none; border-radius: 6px; font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 13px; padding: 8px 16px; cursor: pointer; letter-spacing: 1px; white-space: nowrap; }
+
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-thumb { background: var(--border); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    PC MONITOR
+    <small>RGB EDITION</small>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <div class="paused-badge" id="pausedBadge">⏸ PAUSADO</div>
+    <div class="status-dot" id="statusDot"></div>
+  </div>
+</header>
+
+<div class="time-bar">
+  <div id="clockDisplay">00:00:00</div>
+  <div id="dateDisplay">--/--/----</div>
+</div>
+
+<main>
+  <!-- CPU -->
+  <div class="metric-card" id="cpuCard">
+    <div class="metric-header">
+      <div>
+        <div class="metric-name">⚡ CPU</div>
+        <div class="metric-sub" id="cpuSub">Intel Core i7 · 8 núcleos</div>
+      </div>
+      <div>
+        <div class="metric-value" id="cpuVal" style="color:var(--cyan)">0%</div>
+        <div class="metric-sub" id="cpuTemp">Temp: --°C</div>
+      </div>
+    </div>
+    <div class="bar-wrap"><div class="bar-fill cpu" id="cpuBar" style="width:0%"></div></div>
+    <div class="mini-graph" id="cpuGraph"></div>
+  </div>
+
+  <!-- RAM -->
+  <div class="metric-card" id="ramCard">
+    <div class="metric-header">
+      <div>
+        <div class="metric-name">🧠 RAM</div>
+        <div class="metric-sub" id="ramSub">DDR4 · 16 GB</div>
+      </div>
+      <div>
+        <div class="metric-value" id="ramVal" style="color:var(--purple)">0%</div>
+        <div class="metric-sub" id="ramUsed">-- / 16 GB</div>
+      </div>
+    </div>
+    <div class="bar-wrap"><div class="bar-fill ram" id="ramBar" style="width:0%"></div></div>
+    <div class="mini-graph" id="ramGraph"></div>
+  </div>
+
+  <!-- GPU + Disk row -->
+  <div class="grid-2">
+    <div class="metric-card small" id="gpuCard">
+      <div class="metric-name">🎮 GPU</div>
+      <div class="metric-value" id="gpuVal" style="color:var(--green)">0%</div>
+      <div class="metric-sub" id="gpuTemp">--°C</div>
+      <div class="bar-wrap"><div class="bar-fill gpu" id="gpuBar" style="width:0%"></div></div>
+    </div>
+    <div class="metric-card small" id="diskCard">
+      <div class="metric-name">💾 DISCO</div>
+      <div class="metric-value" id="diskVal" style="color:var(--yellow)">0%</div>
+      <div class="metric-sub" id="diskUsed">-- / 512 GB</div>
+      <div class="bar-wrap"><div class="bar-fill disk" id="diskBar" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <!-- Network -->
+  <div class="metric-card small">
+    <div class="metric-header">
+      <div>
+        <div class="metric-name">🌐 RED</div>
+        <div class="metric-sub">Ethernet / WiFi</div>
+      </div>
+      <div style="text-align:right">
+        <div style="color:var(--green);font-size:13px">↓ <span id="netDown">0</span> MB/s</div>
+        <div style="color:var(--pink);font-size:13px">↑ <span id="netUp">0</span> MB/s</div>
+      </div>
+    </div>
+    <div class="bar-wrap"><div class="bar-fill net" id="netBar" style="width:0%"></div></div>
+  </div>
+
+  <!-- Alert log -->
+  <div class="alert-log">
+    <div class="alert-log-title">◈ LOG DE ALERTAS</div>
+    <div id="alertList">
+      <div class="alert-entry ok"><span class="time" id="startTime">--:--</span><span class="msg">▸ Sistema iniciado correctamente</span></div>
+    </div>
+  </div>
+
+  <div style="height:70px"></div>
+</main>
+
+<!-- Pause button -->
+<button class="pause-btn" id="pauseBtn" onclick="togglePause()" title="Pausar/Reanudar">▶</button>
+
+<!-- Install banner -->
+<div class="install-banner" id="installBanner">
+  <div class="install-text">
+    <strong>📱 INSTALAR APP</strong>
+    Panel siempre a mano
+  </div>
+  <button class="install-now" onclick="installApp()">INSTALAR</button>
+  <button onclick="document.getElementById('installBanner').classList.remove('show')" style="background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;">✕</button>
+</div>
+
+<script>
+// Manifest
+const manifest = {
+  name: "PC Monitor RGB Edition",
+  short_name: "PC Monitor",
+  description: "Gaming PC Dashboard RGB",
+  start_url: "./pc-monitor-rgb.html",
+  display: "standalone",
+  background_color: "#050510",
+  theme_color: "#00ffff",
+  orientation: "portrait",
+  icons: [
+    { src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='30' fill='%23050510'/><text y='125' x='96' text-anchor='middle' font-size='100' fill='%2300ffff'>🖥️</text></svg>", sizes: "192x192", type: "image/svg+xml" },
+    { src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='60' fill='%23050510'/><text y='340' x='256' text-anchor='middle' font-size='280' fill='%2300ffff'>🖥️</text></svg>", sizes: "512x512", type: "image/svg+xml" }
+  ]
+};
+document.getElementById('manifest-ph').href = URL.createObjectURL(new Blob([JSON.stringify(manifest)],{type:'application/json'}));
+
+// State
+let paused = false;
+const histories = { cpu: [], ram: [], gpu: [] };
+const MAX_HIST = 20;
+let alertCount = 0;
+const MAX_ALERTS = 8;
+
+// Simulated metrics (realistic fluctuations)
+let metrics = {
+  cpu: 35, ram: 48, gpu: 20, disk: 62,
+  netDown: 1.2, netUp: 0.3,
+  cpuTemp: 52, gpuTemp: 45
+};
+
+function clamp(v, min=0, max=100) { return Math.min(max, Math.max(min, v)); }
+function rand(min, max) { return Math.random() * (max - min) + min; }
+
+function updateMetrics() {
+  // Realistic random walks
+  metrics.cpu = clamp(metrics.cpu + rand(-8, 8), 5, 98);
+  metrics.ram = clamp(metrics.ram + rand(-3, 3), 20, 95);
+  metrics.gpu = clamp(metrics.gpu + rand(-10, 10), 2, 95);
+  metrics.disk = clamp(metrics.disk + rand(-0.1, 0.1), 40, 90);
+  metrics.netDown = Math.max(0, metrics.netDown + rand(-0.5, 0.8));
+  metrics.netUp = Math.max(0, metrics.netUp + rand(-0.2, 0.3));
+  metrics.cpuTemp = clamp(40 + metrics.cpu * 0.4 + rand(-2,2), 35, 95);
+  metrics.gpuTemp = clamp(35 + metrics.gpu * 0.5 + rand(-2,2), 30, 90);
+}
+
+function addToHistory(key, value) {
+  histories[key].push(value);
+  if (histories[key].length > MAX_HIST) histories[key].shift();
+}
+
+function renderGraph(id, history, color) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const max = Math.max(...history, 1);
+  el.innerHTML = history.map(v => {
+    const h = Math.round((v / max) * 28);
+    return `<div class="graph-bar" style="height:${h}px;background:${color}55;min-width:4px"></div>`;
+  }).join('');
+}
+
+function addAlert(type, msg) {
+  const list = document.getElementById('alertList');
+  const now = new Date();
+  const timeStr = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0') + ':' + now.getSeconds().toString().padStart(2,'0');
+  
+  const entry = document.createElement('div');
+  entry.className = `alert-entry ${type}`;
+  entry.innerHTML = `<span class="time">${timeStr}</span><span class="msg">▸ ${msg}</span>`;
+  
+  if (list.children.length >= MAX_ALERTS) list.removeChild(list.lastChild);
+  list.insertBefore(entry, list.firstChild);
+  alertCount++;
+}
+
+function updateUI() {
+  // CPU
+  const cpu = Math.round(metrics.cpu);
+  document.getElementById('cpuVal').textContent = cpu + '%';
+  document.getElementById('cpuBar').style.width = cpu + '%';
+  document.getElementById('cpuTemp').textContent = `Temp: ${Math.round(metrics.cpuTemp)}°C`;
+  if (cpu > 85) {
+    document.getElementById('cpuCard').classList.add('alert');
+    document.getElementById('cpuBar').classList.add('danger');
+    if (Math.random() < 0.3) addAlert('crit', `CPU al ${cpu}% ⚠️`);
+  } else {
+    document.getElementById('cpuCard').classList.remove('alert');
+    document.getElementById('cpuBar').classList.remove('danger');
+  }
+
+  // RAM
+  const ram = Math.round(metrics.ram);
+  const ramGB = (ram / 100 * 16).toFixed(1);
+  document.getElementById('ramVal').textContent = ram + '%';
+  document.getElementById('ramBar').style.width = ram + '%';
+  document.getElementById('ramUsed').textContent = `${ramGB} / 16 GB`;
+  if (ram > 85) {
+    document.getElementById('ramCard').classList.add('alert');
+    if (Math.random() < 0.3) addAlert('warn', `RAM al ${ram}% — Memoria alta`);
+  } else document.getElementById('ramCard').classList.remove('alert');
+
+  // GPU
+  const gpu = Math.round(metrics.gpu);
+  document.getElementById('gpuVal').textContent = gpu + '%';
+  document.getElementById('gpuBar').style.width = gpu + '%';
+  document.getElementById('gpuTemp').textContent = `${Math.round(metrics.gpuTemp)}°C`;
+
+  // Disk
+  const disk = Math.round(metrics.disk);
+  const diskUsed = (disk / 100 * 512).toFixed(0);
+  document.getElementById('diskVal').textContent = disk + '%';
+  document.getElementById('diskBar').style.width = disk + '%';
+  document.getElementById('diskUsed').textContent = `${diskUsed} / 512 GB`;
+
+  // Net
+  document.getElementById('netDown').textContent = metrics.netDown.toFixed(1);
+  document.getElementById('netUp').textContent = metrics.netUp.toFixed(1);
+  const netPct = Math.min(100, (metrics.netDown / 10) * 100);
+  document.getElementById('netBar').style.width = netPct + '%';
+
+  // Graphs
+  addToHistory('cpu', metrics.cpu);
+  addToHistory('ram', metrics.ram);
+  addToHistory('gpu', metrics.gpu);
+  renderGraph('cpuGraph', histories.cpu, '#00ffff');
+  renderGraph('ramGraph', histories.ram, '#aa44ff');
+}
+
+function updateClock() {
+  const now = new Date();
+  const h = now.getHours().toString().padStart(2,'0');
+  const m = now.getMinutes().toString().padStart(2,'0');
+  const s = now.getSeconds().toString().padStart(2,'0');
+  document.getElementById('clockDisplay').textContent = `${h}:${m}:${s}`;
+  const days = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  const months = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  document.getElementById('dateDisplay').textContent = `${days[now.getDay()]} ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+  document.getElementById('startTime').textContent = `${h}:${m}:${s}`;
+}
+
+function togglePause() {
+  paused = !paused;
+  document.getElementById('pauseBtn').textContent = paused ? '▶' : '⏸';
+  document.getElementById('pausedBadge').classList.toggle('show', paused);
+  document.getElementById('statusDot').style.background = paused ? 'var(--red)' : 'var(--green)';
+  document.getElementById('statusDot').style.boxShadow = paused ? '0 0 8px var(--red)' : '0 0 8px var(--green)';
+}
+
+// Main loop
+setInterval(() => {
+  updateClock();
+  if (!paused) {
+    updateMetrics();
+    updateUI();
+  }
+}, 1500);
+
+updateClock();
+updateMetrics();
+updateUI();
+
+// Random events
+setInterval(() => {
+  if (paused) return;
+  const events = [
+    ['ok', 'Conexión estable — ping 12ms'],
+    ['warn', 'Proceso pesado detectado'],
+    ['ok', 'Temperatura normal'],
+    ['warn', 'Actividad de disco alta'],
+    ['ok', 'Memoria liberada — 2.1 GB'],
+  ];
+  const e = events[Math.floor(Math.random() * events.length)];
+  if (Math.random() < 0.4) addAlert(e[0], e[1]);
+}, 8000);
+
+// PWA
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installBanner').classList.add('show');
+});
+async function installApp() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    document.getElementById('installBanner').classList.remove('show');
+  } else {
+    addAlert('ok', 'Menú → "Añadir a pantalla inicio"');
+  }
+}
+
+if ('serviceWorker' in navigator) {
+  const sw = `self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('fetch',e=>e.respondWith(fetch(e.request).catch(()=>caches.match(e.request))));`;
+  navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw],{type:'text/javascript'}))).catch(()=>{});
+}
+</script>
+</body>
+</html>

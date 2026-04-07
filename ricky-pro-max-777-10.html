@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
+<meta name="theme-color" content="#0a0a0f"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Ricky 777"/>
+<meta name="description" content="Traductor Español ↔ Inglés Pro Max"/>
+<title>Ricky Pro Max 777</title>
+<link rel="manifest" id="manifest-placeholder"/>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Mono:wght@400;700&display=swap');
+
+:root {
+  --bg: #0a0a0f;
+  --panel: #12121a;
+  --border: #1e1e2e;
+  --cyan: #00fff7;
+  --pink: #ff2d7a;
+  --gold: #ffd700;
+  --text: #e8e8f0;
+  --muted: #555566;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Space Mono', monospace;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+/* Animated grid background */
+body::before {
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image:
+    linear-gradient(rgba(0,255,247,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,247,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events:none;
+  z-index:0;
+}
+
+header {
+  position: relative;
+  z-index:10;
+  text-align:center;
+  padding: 24px 20px 16px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, rgba(0,255,247,0.05) 0%, transparent 100%);
+}
+
+.logo {
+  font-family: 'Orbitron', monospace;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  background: linear-gradient(135deg, var(--cyan), var(--pink));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.logo span {
+  font-size: 13px;
+  font-weight: 400;
+  display: block;
+  letter-spacing: 6px;
+  -webkit-text-fill-color: var(--muted);
+  background: none;
+  -webkit-background-clip: unset;
+  background-clip: unset;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  position: relative;
+  z-index: 1;
+}
+
+.lang-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+
+.lang-btn {
+  flex: 1;
+  background: var(--border);
+  border: 1px solid var(--muted);
+  border-radius: 8px;
+  color: var(--cyan);
+  font-family: 'Orbitron', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px;
+  text-align: center;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.lang-btn.active {
+  background: rgba(0,255,247,0.1);
+  border-color: var(--cyan);
+  box-shadow: 0 0 12px rgba(0,255,247,0.2);
+}
+
+.swap-btn {
+  width: 38px;
+  height: 38px;
+  background: linear-gradient(135deg, var(--cyan), var(--pink));
+  border: none;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 18px;
+  flex-shrink: 0;
+  transition: transform 0.3s;
+  box-shadow: 0 0 16px rgba(0,255,247,0.3);
+}
+.swap-btn:active { transform: rotate(180deg) scale(0.9); }
+
+.text-panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.panel-label {
+  font-family: 'Orbitron', monospace;
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+textarea {
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-family: 'Space Mono', monospace;
+  font-size: 16px;
+  line-height: 1.6;
+  resize: none;
+  flex: 1;
+  min-height: 100px;
+  width: 100%;
+}
+textarea::placeholder { color: var(--muted); }
+
+.char-count {
+  font-size: 11px;
+  color: var(--muted);
+  text-align: right;
+}
+
+.translate-btn {
+  background: linear-gradient(135deg, var(--cyan) 0%, #00c9c4 50%, var(--pink) 100%);
+  border: none;
+  border-radius: 12px;
+  color: #000;
+  font-family: 'Orbitron', monospace;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  padding: 16px;
+  width: 100%;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 4px 20px rgba(0,255,247,0.3);
+  position: relative;
+  overflow: hidden;
+}
+.translate-btn::before {
+  content:'';
+  position:absolute;
+  inset:0;
+  background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.2) 50%, transparent 60%);
+  transform: translateX(-100%);
+  transition: transform 0.5s;
+}
+.translate-btn:active::before { transform: translateX(100%); }
+.translate-btn:active { transform: scale(0.97); }
+
+.result-panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.result-text {
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--cyan);
+  flex: 1;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.result-text.loading {
+  color: var(--muted);
+  animation: pulse 1s ease-in-out infinite;
+}
+
+@keyframes pulse { 0%,100%{opacity:0.4} 50%{opacity:1} }
+
+.result-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.action-btn {
+  flex: 1;
+  background: var(--border);
+  border: 1px solid var(--muted);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  padding: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.action-btn:active {
+  background: rgba(0,255,247,0.1);
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.history-section {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.history-title {
+  font-family: 'Orbitron', monospace;
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.history-item {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.history-item:last-child { border-bottom: none; }
+.history-item:active { opacity: 0.6; }
+.history-item .h-original { font-size: 12px; color: var(--muted); }
+.history-item .h-translated { font-size: 13px; color: var(--cyan); margin-top: 2px; }
+
+.install-banner {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(135deg, rgba(0,255,247,0.15), rgba(255,45,122,0.15));
+  border-top: 1px solid var(--cyan);
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  z-index: 100;
+  backdrop-filter: blur(10px);
+  display: none;
+}
+.install-banner.show { display: flex; }
+.install-text { font-size: 13px; flex: 1; }
+.install-text strong { color: var(--cyan); display: block; font-family: 'Orbitron', monospace; font-size: 11px; letter-spacing: 1px; }
+.install-now-btn {
+  background: var(--cyan);
+  color: #000;
+  border: none;
+  border-radius: 8px;
+  font-family: 'Orbitron', monospace;
+  font-weight: 700;
+  font-size: 11px;
+  padding: 10px 16px;
+  cursor: pointer;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-80px);
+  background: var(--cyan);
+  color: #000;
+  font-family: 'Orbitron', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 10px 20px;
+  border-radius: 100px;
+  z-index: 200;
+  transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  letter-spacing: 1px;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    RICKY PRO MAX
+    <span>777 · TRANSLATOR</span>
+  </div>
+</header>
+
+<main>
+  <!-- Lang selector -->
+  <div class="lang-bar">
+    <div class="lang-btn active" id="srcLang">ES</div>
+    <button class="swap-btn" onclick="swapLangs()" title="Intercambiar">⇄</button>
+    <div class="lang-btn" id="tgtLang">EN</div>
+  </div>
+
+  <!-- Input -->
+  <div class="text-panel">
+    <div class="panel-label">▸ Texto original</div>
+    <textarea id="inputText" placeholder="Escribe aquí..." maxlength="500" oninput="updateCount()"></textarea>
+    <div class="char-count"><span id="charCount">0</span>/500</div>
+  </div>
+
+  <!-- Translate button -->
+  <button class="translate-btn" onclick="translate()">
+    ⚡ TRADUCIR
+  </button>
+
+  <!-- Result -->
+  <div class="result-panel">
+    <div class="panel-label">▸ Traducción</div>
+    <div class="result-text" id="resultText">La traducción aparecerá aquí...</div>
+    <div class="result-actions" id="resultActions" style="display:none">
+      <button class="action-btn" onclick="copyResult()">📋 Copiar</button>
+      <button class="action-btn" onclick="shareResult()">↑ Compartir</button>
+      <button class="action-btn" onclick="clearAll()">✕ Limpiar</button>
+    </div>
+  </div>
+
+  <!-- History -->
+  <div class="history-section" id="historySection" style="display:none">
+    <div class="history-title">▸ HISTORIAL RECIENTE</div>
+    <div id="historyList"></div>
+  </div>
+</main>
+
+<!-- Install banner -->
+<div class="install-banner" id="installBanner">
+  <div class="install-text">
+    <strong>📱 INSTALAR APP</strong>
+    Agregar a pantalla de inicio
+  </div>
+  <button class="install-now-btn" onclick="installApp()">INSTALAR</button>
+  <button onclick="document.getElementById('installBanner').classList.remove('show')" style="background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;">✕</button>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// PWA Manifest inline
+const manifestData = {
+  name: "Ricky Pro Max 777",
+  short_name: "Ricky 777",
+  description: "Traductor Español ↔ Inglés Pro Max",
+  start_url: "./ricky-pro-max-777.html",
+  display: "standalone",
+  background_color: "#0a0a0f",
+  theme_color: "#00fff7",
+  orientation: "portrait",
+  icons: [
+    { src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' fill='%230a0a0f'/><text y='120' x='96' text-anchor='middle' font-size='100' fill='%2300fff7'>🌐</text></svg>", sizes: "192x192", type: "image/svg+xml" },
+    { src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' fill='%230a0a0f'/><text y='320' x='256' text-anchor='middle' font-size='280' fill='%2300fff7'>🌐</text></svg>", sizes: "512x512", type: "image/svg+xml" }
+  ]
+};
+const blob = new Blob([JSON.stringify(manifestData)], {type:'application/json'});
+const manifestURL = URL.createObjectURL(blob);
+document.getElementById('manifest-placeholder').href = manifestURL;
+
+// State
+let srcLang = 'es';
+let tgtLang = 'en';
+let history = JSON.parse(localStorage.getItem('ricky_history') || '[]');
+let deferredPrompt = null;
+let lastResult = '';
+
+// PWA install
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installBanner').classList.add('show');
+});
+
+async function installApp() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    const result = await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    document.getElementById('installBanner').classList.remove('show');
+  } else {
+    showToast('Menú → "Añadir a pantalla inicio"');
+  }
+}
+
+function updateCount() {
+  const t = document.getElementById('inputText').value;
+  document.getElementById('charCount').textContent = t.length;
+}
+
+function swapLangs() {
+  [srcLang, tgtLang] = [tgtLang, srcLang];
+  document.getElementById('srcLang').textContent = srcLang.toUpperCase();
+  document.getElementById('tgtLang').textContent = tgtLang.toUpperCase();
+  const inputEl = document.getElementById('inputText');
+  const resultEl = document.getElementById('resultText');
+  if (lastResult && lastResult !== 'La traducción aparecerá aquí...') {
+    inputEl.value = lastResult;
+    updateCount();
+    resultEl.textContent = 'La traducción aparecerá aquí...';
+    lastResult = '';
+    document.getElementById('resultActions').style.display = 'none';
+  }
+}
+
+async function translate() {
+  const text = document.getElementById('inputText').value.trim();
+  if (!text) { showToast('Escribe algo primero'); return; }
+
+  const resultEl = document.getElementById('resultText');
+  resultEl.textContent = 'Traduciendo...';
+  resultEl.className = 'result-text loading';
+  document.getElementById('resultActions').style.display = 'none';
+
+  try {
+    const langPair = `${srcLang}|${tgtLang}`;
+    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${langPair}`;
+    const res = await fetch(url);
+    const data = await res.json();
+
+    if (data.responseStatus === 200) {
+      lastResult = data.responseData.translatedText;
+      resultEl.textContent = lastResult;
+      resultEl.className = 'result-text';
+      document.getElementById('resultActions').style.display = 'flex';
+
+      // Save to history
+      history.unshift({ original: text, translated: lastResult, from: srcLang, to: tgtLang });
+      if (history.length > 20) history.pop();
+      localStorage.setItem('ricky_history', JSON.stringify(history));
+      renderHistory();
+    } else {
+      throw new Error('API error');
+    }
+  } catch(e) {
+    resultEl.textContent = '⚠ Error de conexión. Intenta de nuevo.';
+    resultEl.className = 'result-text';
+  }
+}
+
+function copyResult() {
+  if (!lastResult) return;
+  navigator.clipboard.writeText(lastResult).then(() => showToast('¡Copiado!'));
+}
+
+async function shareResult() {
+  if (!lastResult) return;
+  if (navigator.share) {
+    await navigator.share({ text: lastResult });
+  } else {
+    copyResult();
+  }
+}
+
+function clearAll() {
+  document.getElementById('inputText').value = '';
+  document.getElementById('resultText').textContent = 'La traducción aparecerá aquí...';
+  document.getElementById('resultActions').style.display = 'none';
+  document.getElementById('charCount').textContent = '0';
+  lastResult = '';
+}
+
+function renderHistory() {
+  if (history.length === 0) {
+    document.getElementById('historySection').style.display = 'none';
+    return;
+  }
+  document.getElementById('historySection').style.display = 'block';
+  const list = document.getElementById('historyList');
+  list.innerHTML = history.slice(0,8).map(h => `
+    <div class="history-item" onclick="loadHistory('${encodeURIComponent(h.original)}')">
+      <div class="h-original">${h.from.toUpperCase()} → ${h.to.toUpperCase()} · ${h.original.substring(0,40)}${h.original.length>40?'...':''}</div>
+      <div class="h-translated">${h.translated.substring(0,60)}${h.translated.length>60?'...':''}</div>
+    </div>
+  `).join('');
+}
+
+function loadHistory(encoded) {
+  document.getElementById('inputText').value = decodeURIComponent(encoded);
+  updateCount();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// Service Worker
+if ('serviceWorker' in navigator) {
+  const swCode = `
+    const CACHE = 'ricky-v1';
+    self.addEventListener('install', e => {
+      self.skipWaiting();
+    });
+    self.addEventListener('fetch', e => {
+      e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+    });
+  `;
+  const swBlob = new Blob([swCode], {type:'text/javascript'});
+  const swURL = URL.createObjectURL(swBlob);
+  navigator.serviceWorker.register(swURL).catch(()=>{});
+}
+
+// Init
+renderHistory();
+</script>
+</body>
+</html>
